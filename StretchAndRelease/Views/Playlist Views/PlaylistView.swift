@@ -32,9 +32,9 @@ struct PlaylistView: View {
     @State private var stretchDuration: Int = 0
     @State private var restDuration: Int = 0
     @State private var repsNumber: Int = 0
-    
-    //Checks for determining playlist status
+    @State private var isShowingActive = false
     @State private var isPlaylistInactive = false
+    @State private var selection: Int = 0
     
     //Define columns for LazyVGrid
     private let playlistColumns: [GridItem] = [
@@ -44,7 +44,6 @@ struct PlaylistView: View {
         GridItem(.fixed(70), alignment: .center),
     ]
     
-    @State private var isShowingActive = false
     
     //variable for determining landscape vs portrait view
     var isDeviceLandscape: Bool {
@@ -59,110 +58,116 @@ struct PlaylistView: View {
     private var undoManager: UndoManager? { modelContext.undoManager }
     
     var body: some View {
-        NavigationStack {
-            ZStack {
-                Color.clear.gradientBackground()
-                
-                if !playlist.isEmpty {
-                    VStack {
-                        List {
-                            Section(header: playlistHeaderView(columns: playlistColumns)) {
-                                ForEach(playlist) { exercise in
-                                    NavigationLink {
-                                        EditExerciseView(playlistItem: exercise)
-                                            .navigationBarBackButtonHidden()
-                                    } label: {
-                                        PlaylistRowView(item: exercise, columns: playlistColumns)
-                                    }
-                                    .navigationLinkIndicatorVisibility(.hidden)
-                                    .accessibilityLabel("Edit \(exercise.name ?? "exercise")")
-                                    .listRowBackground(Color.clear)
-                                    .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                                        Button(role: .destructive) {
-                                            delete(exercise)
-                                        } label: {
-                                            Label("Delete", systemImage: "trash")
-                                                .tint(.red)
-                                                .accessibilityLabel("Delete \(exercise.name ?? "exercise")")
-                                                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                                        }
-                                    }
-                                }
-                                .onMove(perform: move)
-                            }
-                        }
-                        .listStyle(.plain)
-                        .scrollContentBackground(.hidden)
-                        .safeAreaPadding(.leading, 15.0)
-                        
-                        HStack {
-                            NavigationLink {
-                                AddExerciseView()
-                                    .navigationBarBackButtonHidden()
-                            } label: {
-                                if #available(iOS 26.0, *) {
-                                    Image(systemName: "plus.circle.fill")
-                                        .font(.largeTitle)
-                                        .foregroundStyle(.green)
-                                        .glassEffect()
-                                        .accessibilityLabel("Add exercise")
-                                } else {
-                                    Image(systemName: "plus.circle.fill")
-                                        .font(.largeTitle)
-                                        .foregroundStyle(.green)
-                                        .accessibilityLabel("Add exercise")
-                                }
-                            }
-                            .buttonStyle(.plain)
-                            
-                            Spacer()
-                        }
-                        .padding(.horizontal, 25)
-                        .padding(.bottom, 25)
-                    }
-                } else {
-                    VStack {
-                        ContentUnavailableView {
-                            Label("Playlist is Empty", systemImage: "plus.circle")
-                                .font(.largeTitle)
-                                .padding(.bottom)
-                        } description: {
-                            Text("Press ADD to add a stretch to your playlist")
-                                .font(.title2)
-                                .foregroundStyle(colorScheme == .dark ? .white : .black)
-                        }
-                        
-                        NavigationLink {
-                            AddExerciseView()
-                                .navigationBarBackButtonHidden()
-                        } label: {
-                            if #available(iOS 26.0, *) {
-                                Image(systemName: "plus.circle.fill")
-                                    .font(.largeTitle)
-                                    .foregroundStyle(.green)
-                                    .glassEffect()
-                                    .accessibilityLabel("Add exercise")
-                            } else {
-                                Image(systemName: "plus.circle.fill")
-                                    .font(.largeTitle)
-                                    .foregroundStyle(.green)
-                                    .accessibilityLabel("Add exercise")
-                            }
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-            }
-            .navigationBarTitleDisplayMode(.inline)
-            .onChange(of: playlist) {
-                if playlist.isEmpty {
-                    isPlaylistActive = false
-                } else {
-                    if !isPlaylistActive {
-                        isPlaylistInactive = true
-                    }
-                }
-            }        }
+        NavigationSplitView {
+            
+        } detail: {
+            
+        }
+        
+//        NavigationStack {
+//            ZStack {
+//                Color.clear.gradientBackground()
+//                
+//                if !playlist.isEmpty {
+//                    VStack {
+//                        List {
+//                            Section(header: playlistHeaderView(columns: playlistColumns)) {
+//                                ForEach(playlist) { exercise in
+//                                    NavigationLink {
+//                                        EditExerciseView(playlistItem: exercise)
+//                                            .navigationBarBackButtonHidden()
+//                                    } label: {
+//                                        PlaylistRowView(item: exercise, columns: playlistColumns)
+//                                    }
+//                                    .navigationLinkIndicatorVisibility(.hidden)
+//                                    .accessibilityLabel("Edit \(exercise.name ?? "exercise")")
+//                                    .listRowBackground(Color.clear)
+//                                    .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+//                                        Button(role: .destructive) {
+//                                            delete(exercise)
+//                                        } label: {
+//                                            Label("Delete", systemImage: "trash")
+//                                                .tint(.red)
+//                                                .accessibilityLabel("Delete \(exercise.name ?? "exercise")")
+//                                                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+//                                        }
+//                                    }
+//                                }
+//                                .onMove(perform: move)
+//                            }
+//                        }
+//                        .listStyle(.plain)
+//                        .scrollContentBackground(.hidden)
+//                        .safeAreaPadding(.leading, 15.0)
+//                        
+//                        HStack {
+//                            NavigationLink {
+//                                AddExerciseView()
+//                                    .navigationBarBackButtonHidden()
+//                            } label: {
+//                                if #available(iOS 26.0, *) {
+//                                    Image(systemName: "plus.circle.fill")
+//                                        .font(.largeTitle)
+//                                        .foregroundStyle(.green)
+//                                        .glassEffect()
+//                                        .accessibilityLabel("Add exercise")
+//                                } else {
+//                                    Image(systemName: "plus.circle.fill")
+//                                        .font(.largeTitle)
+//                                        .foregroundStyle(.green)
+//                                        .accessibilityLabel("Add exercise")
+//                                }
+//                            }
+//                            .buttonStyle(.plain)
+//                            
+//                            Spacer()
+//                        }
+//                        .padding(.horizontal, 25)
+//                        .padding(.bottom, 25)
+//                    }
+//                } else {
+//                    VStack {
+//                        ContentUnavailableView {
+//                            Label("Playlist is Empty", systemImage: "plus.circle")
+//                                .font(.largeTitle)
+//                                .padding(.bottom)
+//                        } description: {
+//                            Text("Press ADD to add a stretch to your playlist")
+//                                .font(.title2)
+//                                .foregroundStyle(colorScheme == .dark ? .white : .black)
+//                        }
+//                        
+//                        NavigationLink {
+//                            AddExerciseView()
+//                                .navigationBarBackButtonHidden()
+//                        } label: {
+//                            if #available(iOS 26.0, *) {
+//                                Image(systemName: "plus.circle.fill")
+//                                    .font(.largeTitle)
+//                                    .foregroundStyle(.green)
+//                                    .glassEffect()
+//                                    .accessibilityLabel("Add exercise")
+//                            } else {
+//                                Image(systemName: "plus.circle.fill")
+//                                    .font(.largeTitle)
+//                                    .foregroundStyle(.green)
+//                                    .accessibilityLabel("Add exercise")
+//                            }
+//                        }
+//                        .buttonStyle(.plain)
+//                    }
+//                }
+//            }
+//            .navigationBarTitleDisplayMode(.inline)
+//            .onChange(of: playlist) {
+//                if playlist.isEmpty {
+//                    isPlaylistActive = false
+//                } else {
+//                    if !isPlaylistActive {
+//                        isPlaylistInactive = true
+//                    }
+//                }
+//            }        }
     }
 }
 
