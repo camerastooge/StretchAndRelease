@@ -34,7 +34,6 @@ struct PlaylistView: View {
     @State private var repsNumber: Int = 0
     @State private var isShowingActive = false
     @State private var isPlaylistInactive = false
-    @State private var selection: Int = 0
     
     //Define columns for LazyVGrid
     private let playlistColumns: [GridItem] = [
