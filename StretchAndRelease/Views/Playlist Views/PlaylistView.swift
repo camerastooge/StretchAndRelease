@@ -11,7 +11,9 @@ import SwiftData
 struct PlaylistView: View {
     //Environment properties
     @Environment(\.colorScheme) var colorScheme
-    @Environment(\.accessibilityDifferentiateWithoutColor) var differentiateWithoutColor
+    @Environment(
+        \.accessibilityDifferentiateWithoutColor
+    ) var differentiateWithoutColor
     @Environment(\.dynamicTypeSize) var sizeCategory
     @Environment(\.horizontalSizeClass) var horizontalSizeClass
     @Environment(\.verticalSizeClass) var verticalSizeClass
@@ -69,8 +71,12 @@ struct PlaylistView: View {
                             } label: {
                                 Label("Delete", systemImage: "trash")
                                     .tint(.red)
-                                    .accessibilityLabel("Delete \(item.name ?? "exercise")")
-                                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                                    .accessibilityLabel(
+                                        "Delete \(item.name ?? "exercise")"
+                                    )
+                                    .dynamicTypeSize(
+                                        ...DynamicTypeSize.xxxLarge
+                                    )
                             }
                         }
                 }
@@ -88,20 +94,22 @@ struct PlaylistView: View {
             if let exercise = playlist.first(where: { $0.id == selectedID}) {
                 EditExerciseView(playlistItem: exercise)
                     .id(exercise.id)
-                    .navigationBarBackButtonHidden()
             } else {
                 ContentUnavailableView(
                     "No exercise selected",
                     systemImage: "plus.circle",
-                    description: Text("Select a stretch from the list or tap the add button.")
+                    description: Text(
+                        "Select a stretch from the list or tap the add button."
+                    )
                 )
             }
-            
+                
         }
         .sheet(isPresented: $isShowingAddExerciseView) {
             AddExerciseView()
                 .navigationBarBackButtonHidden()
-        }        .onChange(of: playlist) {
+        }
+        .onChange(of: playlist) {
             if playlist.isEmpty {
                 isPlaylistActive = false
             } else {
@@ -126,32 +134,36 @@ extension PlaylistView {
         undoManager?.setActionName("Delete \(name)")
         
         //reset selected id
-        if wasSelected != nil {
+        if wasSelected != nil, horizontalSizeClass == .regular {
             selectedID = playlist.first?.id
+        } else {
+            selectedID = nil
         }
     }
     
-//    private func move(from source: IndexSet, to destination: Int) {
-//        //creates mutable version of the playlist array
-//        var mutableList = playlist
-//        
-//        //moves the item from source to destination in the list
-//        mutableList.move(fromOffsets: source, toOffset: destination)
-//        
-//        //updates the index poperty of the item to persist position in array
-//        for(index, item) in mutableList.enumerated() {
-//            item.index = index
-//        }
-//        
-//        undoManager?.setActionName("Reorder Playlist")
-//    }
+    //    private func move(from source: IndexSet, to destination: Int) {
+    //        //creates mutable version of the playlist array
+    //        var mutableList = playlist
+    //        
+    //        //moves the item from source to destination in the list
+    //        mutableList.move(fromOffsets: source, toOffset: destination)
+    //        
+    //        //updates the index poperty of the item to persist position in array
+    //        for(index, item) in mutableList.enumerated() {
+    //            item.index = index
+    //        }
+    //        
+    //        undoManager?.setActionName("Reorder Playlist")
+    //    }
     
 }
 
 struct playlistHeaderView: View {
     //Environment properties
     @Environment(\.colorScheme) var colorScheme
-    @Environment(\.accessibilityDifferentiateWithoutColor) var differentiateWithoutColor
+    @Environment(
+        \.accessibilityDifferentiateWithoutColor
+    ) var differentiateWithoutColor
     @Environment(\.dynamicTypeSize) var sizeCategory
     
     var columns: [GridItem]
@@ -161,8 +173,16 @@ struct playlistHeaderView: View {
             Text("Name")
                 .font(.headline)
                 .fontWeight(.bold)
-                .foregroundStyle(colorScheme == .dark ? .secondary : differentiateWithoutColor ? Color.black : Color.white.opacity(0.7))
-                .shadow(color: differentiateWithoutColor ? .clear : .black, radius: 1, x: 2, y: 2)
+                .foregroundStyle(
+                    colorScheme == .dark ? .secondary : differentiateWithoutColor ? Color.black : Color.white
+                        .opacity(0.7)
+                )
+                .shadow(
+                    color: differentiateWithoutColor ? .clear : .black,
+                    radius: 1,
+                    x: 2,
+                    y: 2
+                )
                 .lineLimit(1)
                 .padding(.leading, 5)
                 .accessibilityLabel("Name")
@@ -171,29 +191,56 @@ struct playlistHeaderView: View {
             Text(sizeCategory >= .xLarge ? "S" : "Stretch")
                 .font(.headline)
                 .fontWeight(.semibold)
-                .foregroundStyle(differentiateWithoutColor ? Color.black : Color.green)
-                .shadow(color: differentiateWithoutColor ? .clear : .black, radius: 1, x: 2, y: 2)
+                .foregroundStyle(
+                    differentiateWithoutColor ? Color.black : Color.green
+                )
+                .shadow(
+                    color: differentiateWithoutColor ? .clear : .black,
+                    radius: 1,
+                    x: 2,
+                    y: 2
+                )
                 .lineLimit(1)
                 .accessibilityLabel("Stretch Duration")
-                .accessibilityHint("The length of time to hold the selected stretch")
+                .accessibilityHint(
+                    "The length of time to hold the selected stretch"
+                )
             
             Text(sizeCategory >= .xLarge ? "R" : "Rest")
                 .font(.headline)
                 .fontWeight(.semibold)
-                .foregroundStyle(differentiateWithoutColor ? Color.black : Color.yellow)
-                .shadow(color: differentiateWithoutColor ? .clear : .black, radius: 1, x: 2, y: 2)
+                .foregroundStyle(
+                    differentiateWithoutColor ? Color.black : Color.yellow
+                )
+                .shadow(
+                    color: differentiateWithoutColor ? .clear : .black,
+                    radius: 1,
+                    x: 2,
+                    y: 2
+                )
                 .lineLimit(1)
                 .accessibilityLabel("Rest Duration")
-                .accessibilityHint("The length of time to rest between stretches")
+                .accessibilityHint(
+                    "The length of time to rest between stretches"
+                )
             
             Text(sizeCategory >= .xLarge ? "R" : "Reps")
                 .font(.headline)
                 .fontWeight(.semibold)
-                .foregroundStyle(differentiateWithoutColor ? Color.black : Color.red)
-                .shadow(color: differentiateWithoutColor ? .clear : .black, radius: 1, x: 2, y: 2)
+                .foregroundStyle(
+                    differentiateWithoutColor ? Color.black : Color.red
+                )
+                .shadow(
+                    color: differentiateWithoutColor ? .clear : .black,
+                    radius: 1,
+                    x: 2,
+                    y: 2
+                )
                 .lineLimit(1)
                 .accessibilityLabel("Number of repetitions")
-                .accessibilityHint("How many times to perform this stretch in the set")
+                .accessibilityHint(
+                    "How many times to perform this stretch in the set"
+                )
         }
         .padding(.vertical, 5)
         .safeAreaPadding(.leading, 15.0)
@@ -204,5 +251,5 @@ struct playlistHeaderView: View {
 #Preview {
     PlaylistView()
         .modelContainer(previewContainer)
-//        .modelContainer(for: PlaylistItem.self)
+    //        .modelContainer(for: PlaylistItem.self)
 }

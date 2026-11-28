@@ -78,9 +78,11 @@ struct AddExerciseView: View {
                         }
                     } label: {
                         Image(systemName: "checkmark.circle.fill")
+                            .font(.title)
                             .foregroundStyle(.green)
                             .accessibilityLabel("Save changes")
                     }
+                    .buttonStyle(.plain)
                 }
                 
                 ToolbarItem(placement: .topBarLeading) {
@@ -88,9 +90,11 @@ struct AddExerciseView: View {
                         dismiss()
                     } label: {
                         Image(systemName: "x.circle.fill")
+                            .font(.title)
                             .foregroundStyle(.red)
                             .accessibilityLabel("Cancel and return to set list view")
                     }
+                    .buttonStyle(.plain)
                 }
             }
             .buttonStyle(.plain)

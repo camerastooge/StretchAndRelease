@@ -26,69 +26,50 @@ struct EditExerciseView: View {
     @ScaledMetric var buttonWidth = 100
     
     var body: some View {
-        ZStack {
-            NavigationStack {
-                VStack {
-						if !sizeCategory.isAccessibilitySize {
-							PhoneAddExerciseViewTypical(name: $name, stretch: $stretch, rest: $rest, reps: $reps)
-						} else {
-							VStack {
-								PhoneAddExerciseViewAccessible(name: $name, stretch: $stretch, rest: $rest, reps: $reps)
-								Spacer()
-							}
-							.padding(.horizontal)
-						}
-					}
-                .background {
-                    Color.clear.gradientBackground()
-                        .ignoresSafeArea()
+        VStack {
+                if !sizeCategory.isAccessibilitySize {
+                    PhoneAddExerciseViewTypical(
+                        name: $name,
+                        stretch: $stretch,
+                        rest: $rest,
+                        reps: $reps
+                    )
+                } else {
+                    VStack {
+                        PhoneAddExerciseViewAccessible(
+                            name: $name,
+                            stretch: $stretch,
+                            rest: $rest,
+                            reps: $reps
+                        )
+                        Spacer()
+                    }
+                    .padding(.horizontal)
                 }
-                .navigationTitle("Edit Exercise")
-                .navigationBarTitleDisplayMode(.inline)
             }
+        .background {
+            Color.clear.gradientBackground()
+                .ignoresSafeArea()
         }
+        .navigationTitle("Edit Exercise")
+        .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             name = playlistItem.name ?? "Exercise"
             stretch = playlistItem.stretchDuration ?? 10
             rest = playlistItem.restDuration ?? 5
             reps = playlistItem.repsToComplete ?? 3
         }
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    if !name.isEmpty {
-                        playlistItem.name = name
-                        playlistItem.stretchDuration = stretch
-                        playlistItem.restDuration = rest
-                        playlistItem.repsToComplete = reps
-                        try? modelContext.save()
-                        dismiss()
-                    } else {
-                        playlistItem.stretchDuration = stretch
-                        playlistItem.restDuration = rest
-                        playlistItem.repsToComplete = reps
-                        try? modelContext.save()
-                        dismiss()
-                    }
-                } label: {
-                    Image(systemName: "checkmark.circle.fill")
-                        .font(.title)
-                        .foregroundStyle(.green)
-                    .accessibilityLabel("Save changes")                }
-                .buttonStyle(.plain)
-            }
-			
-			ToolbarItem(placement: .topBarLeading) {
-				Button(role: .cancel) {
-					dismiss()
-				} label: {
-                    Image(systemName: "x.circle.fill")
-                        .font(.title)
-                        .foregroundStyle(.red)
-                        .accessibilityLabel("Cancel and return to set list view")
-				}
-				.buttonStyle(.plain)
-			}
+        .onChange(of: name) {
+            playlistItem.name = name
+        }
+        .onChange(of: stretch) {
+            playlistItem.stretchDuration = stretch
+        }
+        .onChange(of: rest) {
+            playlistItem.restDuration = rest
+        }
+        .onChange(of: reps) {
+            playlistItem.repsToComplete = reps
         }
     }
 }
