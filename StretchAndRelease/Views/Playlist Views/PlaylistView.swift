@@ -34,6 +34,8 @@ struct PlaylistView: View {
     @State private var repsNumber: Int = 0
     @State private var isShowingActive = false
     @State private var isPlaylistInactive = false
+    @State private var selectedID: PlaylistItem.ID?
+    @State private var isShowingAddExerciseView = false
     
     //Define columns for LazyVGrid
     private let playlistColumns: [GridItem] = [
@@ -58,115 +60,56 @@ struct PlaylistView: View {
     
     var body: some View {
         NavigationSplitView {
-            
+            List(playlist, selection: $selectedID) { item in
+                if let name = item.name {
+                    Text(name)
+                        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                            Button(role: .destructive) {
+                                delete(item)
+                            } label: {
+                                Label("Delete", systemImage: "trash")
+                                    .tint(.red)
+                                    .accessibilityLabel("Delete \(item.name ?? "exercise")")
+                                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                            }
+                        }
+                }
+            }
+            .toolbar {
+                ToolbarItem(placement: .automatic) {
+                    Button {
+                        isShowingAddExerciseView = true
+                    } label: {
+                        Label("Add", systemImage: "plus.circle")
+                    }
+                }
+            }
         } detail: {
+            if let exercise = playlist.first(where: { $0.id == selectedID}) {
+                EditExerciseView(playlistItem: exercise)
+                    .id(exercise.id)
+                    .navigationBarBackButtonHidden()
+            } else {
+                ContentUnavailableView(
+                    "No exercise selected",
+                    systemImage: "plus.circle",
+                    description: Text("Select a stretch from the list or tap the add button.")
+                )
+            }
             
         }
-        
-//        NavigationStack {
-//            ZStack {
-//                Color.clear.gradientBackground()
-//                
-//                if !playlist.isEmpty {
-//                    VStack {
-//                        List {
-//                            Section(header: playlistHeaderView(columns: playlistColumns)) {
-//                                ForEach(playlist) { exercise in
-//                                    NavigationLink {
-//                                        EditExerciseView(playlistItem: exercise)
-//                                            .navigationBarBackButtonHidden()
-//                                    } label: {
-//                                        PlaylistRowView(item: exercise, columns: playlistColumns)
-//                                    }
-//                                    .navigationLinkIndicatorVisibility(.hidden)
-//                                    .accessibilityLabel("Edit \(exercise.name ?? "exercise")")
-//                                    .listRowBackground(Color.clear)
-//                                    .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-//                                        Button(role: .destructive) {
-//                                            delete(exercise)
-//                                        } label: {
-//                                            Label("Delete", systemImage: "trash")
-//                                                .tint(.red)
-//                                                .accessibilityLabel("Delete \(exercise.name ?? "exercise")")
-//                                                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-//                                        }
-//                                    }
-//                                }
-//                                .onMove(perform: move)
-//                            }
-//                        }
-//                        .listStyle(.plain)
-//                        .scrollContentBackground(.hidden)
-//                        .safeAreaPadding(.leading, 15.0)
-//                        
-//                        HStack {
-//                            NavigationLink {
-//                                AddExerciseView()
-//                                    .navigationBarBackButtonHidden()
-//                            } label: {
-//                                if #available(iOS 26.0, *) {
-//                                    Image(systemName: "plus.circle.fill")
-//                                        .font(.largeTitle)
-//                                        .foregroundStyle(.green)
-//                                        .glassEffect()
-//                                        .accessibilityLabel("Add exercise")
-//                                } else {
-//                                    Image(systemName: "plus.circle.fill")
-//                                        .font(.largeTitle)
-//                                        .foregroundStyle(.green)
-//                                        .accessibilityLabel("Add exercise")
-//                                }
-//                            }
-//                            .buttonStyle(.plain)
-//                            
-//                            Spacer()
-//                        }
-//                        .padding(.horizontal, 25)
-//                        .padding(.bottom, 25)
-//                    }
-//                } else {
-//                    VStack {
-//                        ContentUnavailableView {
-//                            Label("Playlist is Empty", systemImage: "plus.circle")
-//                                .font(.largeTitle)
-//                                .padding(.bottom)
-//                        } description: {
-//                            Text("Press ADD to add a stretch to your playlist")
-//                                .font(.title2)
-//                                .foregroundStyle(colorScheme == .dark ? .white : .black)
-//                        }
-//                        
-//                        NavigationLink {
-//                            AddExerciseView()
-//                                .navigationBarBackButtonHidden()
-//                        } label: {
-//                            if #available(iOS 26.0, *) {
-//                                Image(systemName: "plus.circle.fill")
-//                                    .font(.largeTitle)
-//                                    .foregroundStyle(.green)
-//                                    .glassEffect()
-//                                    .accessibilityLabel("Add exercise")
-//                            } else {
-//                                Image(systemName: "plus.circle.fill")
-//                                    .font(.largeTitle)
-//                                    .foregroundStyle(.green)
-//                                    .accessibilityLabel("Add exercise")
-//                            }
-//                        }
-//                        .buttonStyle(.plain)
-//                    }
-//                }
-//            }
-//            .navigationBarTitleDisplayMode(.inline)
-//            .onChange(of: playlist) {
-//                if playlist.isEmpty {
-//                    isPlaylistActive = false
-//                } else {
-//                    if !isPlaylistActive {
-//                        isPlaylistInactive = true
-//                    }
-//                }
-//            }        }
+        .sheet(isPresented: $isShowingAddExerciseView) {
+            AddExerciseView()
+                .navigationBarBackButtonHidden()
+        }        .onChange(of: playlist) {
+            if playlist.isEmpty {
+                isPlaylistActive = false
+            } else {
+                if !isPlaylistActive {
+                    isPlaylistActive = true
+                }
+            }
+        }
     }
 }
 
@@ -175,27 +118,33 @@ extension PlaylistView {
         //Capture the name BEFORE deleting -- reading a property off a deleted
         //model is unreliable once the context has tombstoned it.
         let name = exercise.name ?? "Exercise"
+        let wasSelected = selectedID
 
         modelContext.delete(exercise)
 
         //Must come AFTER the mutation -- it names the group SwiftData just opened
         undoManager?.setActionName("Delete \(name)")
+        
+        //reset selected id
+        if wasSelected != nil {
+            selectedID = playlist.first?.id
+        }
     }
     
-    private func move(from source: IndexSet, to destination: Int) {
-        //creates mutable version of the playlist array
-        var mutableList = playlist
-        
-        //moves the item from source to destination in the list
-        mutableList.move(fromOffsets: source, toOffset: destination)
-        
-        //updates the index poperty of the item to persist position in array
-        for(index, item) in mutableList.enumerated() {
-            item.index = index
-        }
-        
-        undoManager?.setActionName("Reorder Playlist")
-    }
+//    private func move(from source: IndexSet, to destination: Int) {
+//        //creates mutable version of the playlist array
+//        var mutableList = playlist
+//        
+//        //moves the item from source to destination in the list
+//        mutableList.move(fromOffsets: source, toOffset: destination)
+//        
+//        //updates the index poperty of the item to persist position in array
+//        for(index, item) in mutableList.enumerated() {
+//            item.index = index
+//        }
+//        
+//        undoManager?.setActionName("Reorder Playlist")
+//    }
     
 }
 
