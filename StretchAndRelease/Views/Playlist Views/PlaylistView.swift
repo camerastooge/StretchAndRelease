@@ -38,6 +38,8 @@ struct PlaylistView: View {
     @State private var isPlaylistInactive = false
     @State private var selectedID: PlaylistItem.ID?
     @State private var isShowingAddExerciseView = false
+    @State private var preferredColumn: NavigationSplitViewColumn = .sidebar
+    @State private var isShowingHelpView: Bool = false
     
     //Define columns for LazyVGrid
     private let playlistColumns: [GridItem] = [
@@ -61,7 +63,7 @@ struct PlaylistView: View {
     private var undoManager: UndoManager? { modelContext.undoManager }
     
     var body: some View {
-        NavigationSplitView {
+        NavigationSplitView(preferredCompactColumn: $preferredColumn) {
             List(playlist, selection: $selectedID) { item in
                 if let name = item.name {
                     Text(name)
@@ -82,12 +84,57 @@ struct PlaylistView: View {
                 }
             }
             .toolbar {
-                ToolbarItem(placement: .automatic) {
+                ToolbarItem {
+                    Button {
+                        isShowingHelpView.toggle()
+                    } label: {
+                        if #available(iOS 26.0, *) {
+                            Image(systemName: "questionmark.circle")
+                                .foregroundStyle(.blue)
+                                .glassEffect()
+                                .accessibilityLabel("Show help")
+                        } else {
+                            Image(systemName: "questionmark.circle")
+                                .accessibilityLabel("Show help")
+                        }
+                    }
+                }
+                
+                if #available(iOS 26.0, *) {
+                    ToolbarSpacer()
+                }
+                
+                ToolbarItem {
+                    NavigationLink {
+                        SettingsView()
+                            .navigationBarBackButtonHidden()
+                    } label: {
+                        if #available(iOS 26.0, *) {
+                            Image(systemName: "gear")
+                                .foregroundStyle(.blue)
+                                .glassEffect()
+                        } else {
+                            Image(systemName: "gear")
+                        }
+                    }
+                    .accessibilityLabel("Show Settings")
+                }
+                
+                ToolbarItem(placement: .topBarLeading) {
                     Button {
                         isShowingAddExerciseView = true
                     } label: {
-                        Label("Add", systemImage: "plus.circle")
+                        if #available(iOS 26.0, *) {
+                            Label("Add", systemImage: "plus.circle")
+                                .foregroundStyle(.green)
+                                .glassEffect()
+                        } else {
+                            Label("Add", systemImage: "plus.circle")
+                                .foregroundStyle(.green)
+                        }
                     }
+                    .accessibilityLabel("Add a stretch to the set list")
+                    .buttonStyle(.plain)
                 }
             }
         } detail: {
@@ -108,6 +155,11 @@ struct PlaylistView: View {
         .sheet(isPresented: $isShowingAddExerciseView) {
             AddExerciseView()
                 .navigationBarBackButtonHidden()
+        }
+        .onChange(of: selectedID) {
+            if selectedID != nil {
+                preferredColumn = .detail
+            }
         }
         .onChange(of: playlist) {
             if playlist.isEmpty {
