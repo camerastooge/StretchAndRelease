@@ -30,94 +30,106 @@ struct ContentView: View {
     }
     
     var body: some View {
-            TabView() {
-                Tab("Timer", systemImage: "timer") {
-                    NavigationStack {
-                        if verticalSizeClass == .compact {
-                            TimerDisplayViewLandscape()
-                                .toolbar {
-                                    ToolbarItem {
-                                        Button {
-                                            isShowingHelpView.toggle()
-                                        } label: {
-                                            if #available(iOS 26.0, *) {
-                                                Image(systemName: "questionmark.circle")
-                                                    .foregroundStyle(.blue)
-                                                    .glassEffect()
-                                                    .accessibilityLabel("Show help")
-                                            } else {
-                                                Image(systemName: "questionmark.circle")
-                                                    .accessibilityLabel("Show help")
+            GeometryReader { proxy in
+                var isDeviceLandscape: Bool = {
+                    if proxy.size.width > proxy.size.height {
+                        return true
+                    } else {
+                        return false
+                    }
+                }()
+                
+                TabView() {
+                    Tab("Timer", systemImage: "timer") {
+                        NavigationStack {
+                            if isDeviceLandscape {
+                                TimerDisplayViewLandscape()
+                                    .toolbar {
+                                        ToolbarItem {
+                                            Button {
+                                                isShowingHelpView.toggle()
+                                            } label: {
+                                                if #available(iOS 26.0, *) {
+                                                    Image(systemName: "questionmark.circle")
+                                                        .foregroundStyle(.blue)
+                                                        .glassEffect()
+                                                        .accessibilityLabel("Show help")
+                                                } else {
+                                                    Image(systemName: "questionmark.circle")
+                                                        .accessibilityLabel("Show help")
+                                                }
                                             }
                                         }
-                                    }
 
-                                    if #available(iOS 26.0, *) {
-                                        ToolbarSpacer()
-                                    }
-
-                                    ToolbarItem {
-                                        NavigationLink {
-                                            SettingsView()
-                                                .navigationBarBackButtonHidden()
-                                        } label: {
-                                            if #available(iOS 26.0, *) {
-                                                Image(systemName: "gear")
-                                                    .foregroundStyle(.blue)
-                                                    .glassEffect()
-                                            } else {
-                                                Image(systemName: "gear")
-                                            }
+                                        if #available(iOS 26.0, *) {
+                                            ToolbarSpacer()
                                         }
-                                        .accessibilityLabel("Show Settings")
-                                    }
-                                }
-                        } else {
-                            TimerDisplayViewPortrait()
-                                .toolbar {
-                                    ToolbarItem {
-                                        Button {
-                                            isShowingHelpView.toggle()
-                                        } label: {
-                                            if #available(iOS 26.0, *) {
-                                                Image(systemName: "questionmark.circle")
-                                                    .foregroundStyle(.blue)
-                                                    .glassEffect()
-                                                    .accessibilityLabel("Show help")
-                                            } else {
-                                                Image(systemName: "questionmark.circle")
-                                                    .accessibilityLabel("Show help")
+
+                                        ToolbarItem {
+                                            NavigationLink {
+                                                SettingsView()
+                                                    .navigationBarBackButtonHidden()
+                                            } label: {
+                                                if #available(iOS 26.0, *) {
+                                                    Image(systemName: "gear")
+                                                        .foregroundStyle(.blue)
+                                                        .glassEffect()
+                                                } else {
+                                                    Image(systemName: "gear")
+                                                }
                                             }
+                                            .accessibilityLabel("Show Settings")
                                         }
                                     }
-
-                                    if #available(iOS 26.0, *) {
-                                        ToolbarSpacer()
-                                    }
-
-                                    ToolbarItem {
-                                        NavigationLink {
-                                            SettingsView()
-                                                .navigationBarBackButtonHidden()
-                                        } label: {
-                                            if #available(iOS 26.0, *) {
-                                                Image(systemName: "gear")
-                                                    .foregroundStyle(.blue)
-                                                    .glassEffect()
-                                            } else {
-                                                Image(systemName: "gear")
+                            } else {
+                                TimerDisplayViewPortrait()
+                                    .toolbar {
+                                        ToolbarItem {
+                                            Button {
+                                                isShowingHelpView.toggle()
+                                            } label: {
+                                                if #available(iOS 26.0, *) {
+                                                    Image(systemName: "questionmark.circle")
+                                                        .foregroundStyle(.blue)
+                                                        .glassEffect()
+                                                        .accessibilityLabel("Show help")
+                                                } else {
+                                                    Image(systemName: "questionmark.circle")
+                                                        .accessibilityLabel("Show help")
+                                                }
                                             }
+                                            .buttonStyle(.plain)
                                         }
-                                        .accessibilityLabel("Show Settings")
+
+                                        if #available(iOS 26.0, *) {
+                                            ToolbarSpacer()
+                                        }
+
+                                        ToolbarItem {
+                                            NavigationLink {
+                                                SettingsView()
+                                                    .navigationBarBackButtonHidden()
+                                            } label: {
+                                                if #available(iOS 26.0, *) {
+                                                    Image(systemName: "gear")
+                                                        .foregroundStyle(.blue)
+                                                        .glassEffect()
+                                                } else {
+                                                    Image(systemName: "gear")
+                                                }
+                                            }
+                                            .buttonStyle(.plain)
+                                            .accessibilityLabel("Show Settings")
+                                        }
                                     }
-                                }
+                            }
                         }
                     }
-                }
 
-                Tab("Set list", systemImage: "list.bullet") {
-                    PlaylistView()
-                        .navigationBarBackButtonHidden()
+                    Tab("Set list", systemImage: "list.bullet") {
+                        PlaylistView()
+                            .navigationBarBackButtonHidden()
+                    }
                 }
             }
             .labelStyle(.iconOnly)

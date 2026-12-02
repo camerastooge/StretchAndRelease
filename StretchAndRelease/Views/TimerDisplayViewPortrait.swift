@@ -20,108 +20,99 @@ struct TimerDisplayViewPortrait: View {
     var deviceType: DeviceType = .phone
 
     var body: some View {
-        ScrollView {
+        GeometryReader { proxy in
             VStack(spacing: 0) {
                 ZStack {
                     MainArcView()
                 }
-            }
-            .containerRelativeFrame([.horizontal, .vertical]) { size, axis in
-                if axis == .vertical {
-                    size * 0.70
-                } else {
-                    size * 0.85
-                }
-            }
+                .frame(width: proxy.size.width * 0.85, height: proxy.size.height * 0.33)
+                .position(x: proxy.frame(in: .global).midX, y:proxy.frame(in: .global).maxY * 0.4)
+                
+                //Button Rows
+                Group {
+                    // playlist button row
+                    if timer.isPlaylistActive {
+                        ZStack {
+                            Color.gray.opacity(differentiateWithoutColor ? 0 : 0.25)
+                            HStack {
+                                Spacer()
 
-            Group {
-                // playlist button row
-                if timer.isPlaylistActive {
+                                //PREVIOUS EXERCISE BUTTON
+                                Button {
+                                    timer.selectPreviousItem()
+                                } label: {
+                                    ButtonView(buttonRoles: .previousItem, deviceType: deviceType)
+                                        .opacity(0.75)
+                                }
+                                .accessibilityLabel("Go to previous item in set list")
+                                .accessibilityInputLabels(["Previous", "Previous Stretch"])
+
+                                Spacer()
+
+                                //NEXT EXERCISE BUTTON
+                                Button {
+                                    timer.selectNextItem()
+                                } label: {
+                                    ButtonView(buttonRoles: .nextItem, deviceType: deviceType)
+                                        .opacity(0.75)
+                                }
+                                .accessibilityLabel("Go to next item in set list")
+                                .accessibilityInputLabels(["Next", "Next Stretch"])
+
+                                Spacer()
+                            }
+                            .padding(.horizontal)
+                        }
+                        .frame(width: proxy.size.width, height: proxy.size.height * 0.08)
+                        .padding(.bottom, 10)
+                    } else {
+                        Color.clear
+                            .containerRelativeFrame(.vertical) { size, axis in
+                                size * 0.1
+                            }
+                    }
+
+                    //Normal Button Row
                     ZStack {
-                        Color.gray.opacity(differentiateWithoutColor ? 0 : 0.25)
+                        Color.black.opacity(differentiateWithoutColor ? 0.0 : 0.25)
                         HStack {
                             Spacer()
 
-                            //PREVIOUS EXERCISE BUTTON
+                            //START - PAUSE BUTTON
                             Button {
-                                timer.selectPreviousItem()
+                                timer.togglePlayPause()
                             } label: {
-                                ButtonView(buttonRoles: .previousItem, deviceType: deviceType)
-                                    .opacity(0.75)
+                                if #available(iOS 26.0, *) {
+                                    ButtonView(buttonRoles: !timer.isActive ? .play : .pause, deviceType: deviceType)
+                                        .glassEffect()
+                                } else {
+                                    ButtonView(buttonRoles: !timer.isActive ? .play : .pause, deviceType: deviceType)
+                                }
                             }
-                            .accessibilityLabel("Go to previous item in set list")
-                            .accessibilityInputLabels(["Previous", "Previous Stretch"])
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(!timer.isActive ? "Start Timer" : "Pause Timer")
+                            .accessibilityInputLabels(["Start", "Start Timer", "Pause", "Pause Timer"])
 
                             Spacer()
 
-                            //NEXT EXERCISE BUTTON
+                            //RESET BUTTON
                             Button {
-                                timer.selectNextItem()
+                                timer.reset()
                             } label: {
-                                ButtonView(buttonRoles: .nextItem, deviceType: deviceType)
-                                    .opacity(0.75)
+                                ButtonView(buttonRoles: .reset, deviceType: .phone)
                             }
-                            .accessibilityLabel("Go to next item in set list")
-                            .accessibilityInputLabels(["Next", "Next Stretch"])
+                            .accessibilityLabel("Reset Timer")
+                            .accessibilityHint("This button reset the timer.")
+                            .accessibilityInputLabels(["Reset", "Reset Timer"])
 
                             Spacer()
                         }
                         .padding(.horizontal)
+                        .padding(.vertical, 5)
                     }
-                    .frame(maxWidth: .infinity)
-                    .containerRelativeFrame(.vertical) { size, axis in
-                        size * 0.1
-                    }
-                    .padding(.bottom, 10)
-                } else {
-                    Color.clear
-                        .containerRelativeFrame(.vertical) { size, axis in
-                            size * 0.1
-                        }
+                    .frame(width: proxy.size.width, height: proxy.size.height * 0.08)
                 }
-
-                //Normal Button Row
-                ZStack {
-                    Color.black.opacity(differentiateWithoutColor ? 0.0 : 0.25)
-                    HStack {
-                        Spacer()
-
-                        //START - PAUSE BUTTON
-                        Button {
-                            timer.togglePlayPause()
-                        } label: {
-                            if #available(iOS 26.0, *) {
-                                ButtonView(buttonRoles: !timer.isActive ? .play : .pause, deviceType: deviceType)
-                                    .glassEffect()
-                            } else {
-                                ButtonView(buttonRoles: !timer.isActive ? .play : .pause, deviceType: deviceType)
-                            }
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(!timer.isActive ? "Start Timer" : "Pause Timer")
-                        .accessibilityInputLabels(["Start", "Start Timer", "Pause", "Pause Timer"])
-
-                        Spacer()
-
-                        //RESET BUTTON
-                        Button {
-                            timer.reset()
-                        } label: {
-                            ButtonView(buttonRoles: .reset, deviceType: .phone)
-                        }
-                        .accessibilityLabel("Reset Timer")
-                        .accessibilityHint("This button reset the timer.")
-                        .accessibilityInputLabels(["Reset", "Reset Timer"])
-
-                        Spacer()
-                    }
-                    .padding(.horizontal)
-                    .padding(.vertical, 5)
-                }
-                .frame(maxWidth: .infinity)
-                .containerRelativeFrame(.vertical) { size, axis in
-                    size * 0.1
-                }
+                .padding(.bottom)
             }
         }
         .background {
