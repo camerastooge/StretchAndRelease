@@ -31,7 +31,7 @@ struct TimerDisplayViewLandscape: View {
                             .opacity(0.75)
                     }
                     .accessibilityLabel("Go to previous item in set list")
-                    .accessibilityInputLabels(["Previous", "Previous Stretch"])
+                    .accessibilityInputLabels(["Previous Stretch"])
                     
                     //START - PAUSE BUTTON
                     Button {
