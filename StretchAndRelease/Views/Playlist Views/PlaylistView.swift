@@ -84,42 +84,6 @@ struct PlaylistView: View {
                 }
             }
             .toolbar {
-                ToolbarItem {
-                    Button {
-                        isShowingHelpView.toggle()
-                    } label: {
-                        if #available(iOS 26.0, *) {
-                            Image(systemName: "questionmark.circle")
-                                .foregroundStyle(.blue)
-                                .glassEffect()
-                                .accessibilityLabel("Show help")
-                        } else {
-                            Image(systemName: "questionmark.circle")
-                                .accessibilityLabel("Show help")
-                        }
-                    }
-                }
-                
-                if #available(iOS 26.0, *) {
-                    ToolbarSpacer()
-                }
-                
-                ToolbarItem {
-                    NavigationLink {
-                        SettingsView()
-                            .navigationBarBackButtonHidden()
-                    } label: {
-                        if #available(iOS 26.0, *) {
-                            Image(systemName: "gear")
-                                .foregroundStyle(.blue)
-                                .glassEffect()
-                        } else {
-                            Image(systemName: "gear")
-                        }
-                    }
-                    .accessibilityLabel("Show Settings")
-                }
-                
                 ToolbarItem(placement: .topBarLeading) {
                     Button {
                         isShowingAddExerciseView = true

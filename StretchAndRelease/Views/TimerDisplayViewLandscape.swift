@@ -119,12 +119,12 @@ struct TimerDisplayViewLandscape: View {
                 }
             }
             }
+        .padding()
         .background {
             Color.clear
                 .gradientBackground()
                 .ignoresSafeArea()
         }
-        .safeAreaPadding([.top, .bottom])
         
 
         //keep the timer's copy of the set list current
