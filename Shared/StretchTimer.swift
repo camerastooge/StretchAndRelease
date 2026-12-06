@@ -149,6 +149,7 @@ final class StretchTimer {
 
         withAnimation(.linear(duration: 0.5)) {
             updateEndAngle()
+            fraction = 1.0
         }
         onRunningChanged?(false)
     }
