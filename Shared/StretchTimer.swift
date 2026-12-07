@@ -146,6 +146,13 @@ final class StretchTimer {
         isPaused = false
         repsCompleted = 0
         timeRemaining = totalStretch
+        
+        //is playlist is active, set to first item in list
+        if isPlaylistActive {
+            guard !playlist.isEmpty else { return }
+            loadItem(at: 0)
+            announceCurrentExercise()
+        }
 
         withAnimation(.linear(duration: 0.5)) {
             updateEndAngle()
