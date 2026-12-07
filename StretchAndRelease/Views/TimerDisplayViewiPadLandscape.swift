@@ -108,10 +108,6 @@ struct TimerDisplayViewiPadLandscape: View {
         .onChange(of: timer.isPlaylistActive) {
             timer.syncPlaylist(playlist)
         }
-        
-        .onDisappear {
-            timer.reset()
-        }
     }
 }
 

@@ -11,14 +11,13 @@ import SwiftData
 struct PlaylistView: View {
     //Environment properties
     @Environment(\.colorScheme) var colorScheme
-    @Environment(
-        \.accessibilityDifferentiateWithoutColor
-    ) var differentiateWithoutColor
+    @Environment(\.accessibilityDifferentiateWithoutColor) var differentiateWithoutColor
     @Environment(\.dynamicTypeSize) var sizeCategory
     @Environment(\.horizontalSizeClass) var horizontalSizeClass
     @Environment(\.verticalSizeClass) var verticalSizeClass
     @Environment(\.dismiss) var dismiss
     @Environment(\.modelContext) var modelContext
+    @Environment(StretchTimer.self) var timer
     
     // Properties stored in UserDefaults
     @AppStorage("stretch") private var totalStretch = 10
@@ -133,6 +132,9 @@ struct PlaylistView: View {
                     isPlaylistActive = true
                 }
             }
+        }
+        .onAppear {
+            timer.reset()
         }
     }
 }

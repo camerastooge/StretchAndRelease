@@ -9,6 +9,7 @@ import SwiftUI
 
 struct MainHelpScreenView: View {
     @Environment(\.dynamicTypeSize) var sizeCategory
+    @Environment(StretchTimer.self) var timer
     
     var deviceType: DeviceType = .phone
     var buttonRole: ButtonRoles = .play
@@ -85,6 +86,9 @@ struct MainHelpScreenView: View {
             }
             .navigationTitle("Help")
             .navigationBarTitleDisplayMode(.inline)
+        }
+        .onAppear {
+            timer.reset()
         }
     }
 }

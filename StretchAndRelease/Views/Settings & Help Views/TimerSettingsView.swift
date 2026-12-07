@@ -211,6 +211,7 @@ struct SettingsView: View {
             hapticToggle = haptics
             audioToggle = audio
             volumeValue = promptVolume
+            timer.reset()
         }
         
         .onChange(of: playlistToggle, initial: false) {
