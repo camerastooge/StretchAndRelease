@@ -20,7 +20,7 @@ struct MainArcView: View {
                 Arc(endAngle: timer.endAngle)
                     .stroke(timer.phase.phaseColor, style: StrokeStyle(lineWidth: 25, lineCap: .round))
                     .rotationEffect(Angle(degrees: 90))
-                    .shadow(color: colorScheme == .dark ? .gray.opacity(0) : .black.opacity(0.35), radius: 5, x: 8, y: 5)
+                    .shadow(color: colorScheme == .dark ? .gray.opacity(0) : .black.opacity(0.45), radius: 5, x: 8, y: 5)
                     .padding(.bottom)
             } else {
                 Arc(endAngle: timer.endAngle)
@@ -47,6 +47,7 @@ struct MainArcView: View {
             .font(.largeTitle)
             .foregroundStyle(differentiateWithoutColor ? .black : timer.isPaused ? .gray : timer.phase.phaseColor)
             .fontWeight(.bold)
+            .shadow(color: colorScheme == .dark ? .gray.opacity(0) : .black.opacity(0.5), radius: 3, x: 3, y: 4)
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             .sensoryFeedback(.impact(intensity: timer.phase.phaseIntensity), trigger: timer.endAngle) { _, _ in
                 timer.hapticsEnabled
