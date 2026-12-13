@@ -102,15 +102,9 @@ struct SettingsView: View {
                     if !sizeCategory.isAccessibilitySize {
                         PhoneTimerSettingsTypicalView(stretch: $stretch, rest: $rest, reps: $reps, isEditing: $isEditing)
                             .scrollDisabled(true)
-//                            .containerRelativeFrame(.vertical) { height, _ in
-//                                height * 0.55
-//                            }
                     } else {
                         PhoneTimerSettingsAccessibleView(stretch: $stretch, rest: $rest, reps: $reps, isEditing: $isEditing)
                             .scrollDisabled(false)
-//                            .containerRelativeFrame(.vertical) { height, _ in
-//                                height * 0.55
-//                            }
                     }
                 }
                             
@@ -162,31 +156,13 @@ struct SettingsView: View {
                         if #available(iOS 26.0, *) {
                             Image(systemName: "chevron.left")
                                 .foregroundStyle(.green)
-                                .accessibilityLabel("Save changes and return to set list view")
                         } else {
                             Image(systemName: "chevron.left")
                                 .foregroundStyle(.green)
-                                .accessibilityLabel("Save changes and return to set list view")
                         }
                     }
                     .buttonStyle(.plain)
-                }
-                
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        dismiss()
-                    } label: {
-                        if #available(iOS 26.0, *) {
-                            Image(systemName: "x.circle")
-                                .foregroundStyle(.red)
-                                .accessibilityLabel("Cancel and return to set list view")
-                        } else {
-                            Image(systemName: "x.circle.fill")
-                                .foregroundStyle(.red)
-                                .accessibilityLabel("Cancel and return to set list view")
-                        }
-                    }
-                    .buttonStyle(.plain)
+                    .accessibilityLabel("Save changes and return to set list view")
                 }
             }
         }
