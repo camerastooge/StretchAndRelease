@@ -113,7 +113,7 @@ struct PlaylistView: View {
                     )
                 )
             }
-                
+            
         }
         .sheet(isPresented: $isShowingAddExerciseView) {
             AddExerciseView()

@@ -34,6 +34,7 @@ struct MainArcViewLandscape: View {
                 .font(.largeTitle)
                 .foregroundStyle(differentiateWithoutColor ? .black : timer.isPaused ? .gray : timer.phase.phaseColor)
                 .fontWeight(.bold)
+                .shadow(color: colorScheme == .dark ? .gray.opacity(0) : .black.opacity(0.4), radius: 3, x: 3, y: 4)
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .sensoryFeedback(.impact(intensity: timer.phase.phaseIntensity), trigger: timer.endAngle) { _, _ in
                     timer.hapticsEnabled
