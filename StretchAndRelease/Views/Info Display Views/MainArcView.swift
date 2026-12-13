@@ -22,11 +22,13 @@ struct MainArcView: View {
                     .rotationEffect(Angle(degrees: 90))
                     .shadow(color: colorScheme == .dark ? .gray.opacity(0) : .black.opacity(0.45), radius: 5, x: 8, y: 5)
                     .padding(.bottom)
+                    .accessibilityHidden(true)
             } else {
                 Arc(endAngle: timer.endAngle)
                     .stroke(.black, style: StrokeStyle(lineWidth: 25, lineCap: .round))
                     .rotationEffect(Angle(degrees: 90))
                     .padding(.bottom)
+                    .accessibilityHidden(true)
             }
 
             VStack {
@@ -35,6 +37,7 @@ struct MainArcView: View {
                     .kerning(2)
                     .contentTransition(.numericText())
                     .accessibilityLabel("\(timer.timeRemaining) seconds remaining")
+                    .accessibilityAddTraits(.updatesFrequently)
                 Text(timer.displayLabel)
                     .scaleEffect(0.75)
                     .multilineTextAlignment(.center)

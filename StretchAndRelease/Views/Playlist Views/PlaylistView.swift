@@ -158,22 +158,6 @@ extension PlaylistView {
             selectedID = nil
         }
     }
-    
-    //    private func move(from source: IndexSet, to destination: Int) {
-    //        //creates mutable version of the playlist array
-    //        var mutableList = playlist
-    //        
-    //        //moves the item from source to destination in the list
-    //        mutableList.move(fromOffsets: source, toOffset: destination)
-    //        
-    //        //updates the index poperty of the item to persist position in array
-    //        for(index, item) in mutableList.enumerated() {
-    //            item.index = index
-    //        }
-    //        
-    //        undoManager?.setActionName("Reorder Playlist")
-    //    }
-    
 }
 
 struct playlistHeaderView: View {
