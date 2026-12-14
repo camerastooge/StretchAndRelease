@@ -72,7 +72,7 @@ struct TimerDisplayViewiPadLandscape: View {
                             } label: {
                                 ButtonView(buttonRoles: .nextItem, deviceType: deviceType)
                             }
-                            .buttonStyle(.plain)                    .accessibilityLabel("Go to next exercise")
+                            .buttonStyle(.plain)                    .accessibilityLabel("Go to next item in set list.")
                             .accessibilityInputLabels(["Next Stretch"])
                         }
                         

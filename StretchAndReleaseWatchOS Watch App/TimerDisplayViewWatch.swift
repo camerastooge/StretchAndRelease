@@ -81,10 +81,11 @@ struct TimerDisplayViewWatch: View {
                                 .frame(width: 8)
 
                                 Text(timer.displayLabel)
-                                    .frame(width: 80, height: 25)
                                     .lineLimit(2)
                                     .multilineTextAlignment(.center)
-                                    .minimumScaleFactor(0.5)
+                                    .containerRelativeFrame(.horizontal) { length, _ in
+                                        length * 0.65
+                                    }
                                     .contentTransition(.opacity)
                                     .gesture(
                                         DragGesture()

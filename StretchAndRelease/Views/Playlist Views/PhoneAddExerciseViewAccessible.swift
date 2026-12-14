@@ -120,7 +120,7 @@ struct PhoneAddExerciseViewAccessible: View {
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Repetition count \(reps)")
-                .accessibilityHint("How many timnes do you want to perform this stretch")
+                .accessibilityHint("How many times do you want to perform this stretch")
                 .accessibilityValue(String(reps))
                 .accessibilityAdjustableAction { direction in
                     switch direction {

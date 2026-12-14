@@ -188,7 +188,7 @@ struct playlistHeaderView: View {
                 .lineLimit(1)
                 .padding(.leading, 5)
                 .accessibilityLabel("Name")
-                .accessibilityHint("The name of the selected sretch")
+                .accessibilityHint("The name of the selected stretch")
             
             Text(sizeCategory >= .xLarge ? "S" : "Stretch")
                 .font(.headline)

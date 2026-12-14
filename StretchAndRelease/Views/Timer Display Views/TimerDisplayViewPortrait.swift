@@ -102,7 +102,7 @@ struct TimerDisplayViewPortrait: View {
                                 ButtonView(buttonRoles: .reset, deviceType: .phone)
                             }
                             .accessibilityLabel("Reset Timer")
-                            .accessibilityHint("This button reset the timer.")
+                            .accessibilityHint("This button resets the timer.")
                             .accessibilityInputLabels(["Reset", "Reset Timer"])
 
                             Spacer()
