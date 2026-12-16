@@ -18,7 +18,8 @@ struct ButtonView: View {
     var deviceType: DeviceType
     var buttonPadding: CGFloat {
         switch sizeCategory {
-        case .accessibility1, .accessibility2, .accessibility3, .accessibility4, .accessibility5: 2
+        case .accessibility1, .accessibility2, .accessibility3: 2
+        case .accessibility4, .accessibility5: 5
         default: 5
         }
     }

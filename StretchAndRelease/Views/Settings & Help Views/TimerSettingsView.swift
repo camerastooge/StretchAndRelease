@@ -32,15 +32,7 @@ struct SettingsView: View {
     @Query(sort: \PlaylistItem.index) var playlist: [PlaylistItem]
     
     //local variables
-    @State private var stretch = 0
-    @State private var rest = 0
-    @State private var reps = 0
     @State private var isEditing = false
-    @State private var playlistToggle = false
-    @State private var hapticToggle = false
-    @State private var audioToggle = false
-    @State private var volumeValue = 0.0
-    
 	@State private var isShowingEmptyPlaylistAlert = false
     @State private var showAddExerciseView = false
     
@@ -72,7 +64,7 @@ struct SettingsView: View {
     
     private var volumeSlider: some View {
         Slider(
-            value: $volumeValue,
+            value: $promptVolume,
             in: 0.0...1.0
         ) {
             Text("Prompt Volume")
@@ -85,11 +77,11 @@ struct SettingsView: View {
         }
         .accessibilityLabel("Volume")
         .accessibilityHint("Adjust volume of voice prompts")
-        .accessibilityValue(String(volumeValue.formatted(.percent)))
+        .accessibilityValue(String(promptVolume.formatted(.percent)))
         .accessibilityAdjustableAction { direction in
             switch direction {
-            case .increment: volumeValue += 0.1
-            case .decrement: volumeValue -= 0.1
+            case .increment: promptVolume += 0.1
+            case .decrement: promptVolume -= 0.1
             @unknown default: print("not handled")
             }
         }
@@ -100,25 +92,25 @@ struct SettingsView: View {
             ScrollView {
                 VStack(spacing: 0) {
                     if !sizeCategory.isAccessibilitySize {
-                        PhoneTimerSettingsTypicalView(stretch: $stretch, rest: $rest, reps: $reps, isEditing: $isEditing)
+                        PhoneTimerSettingsTypicalView(stretch: $totalStretch, rest: $totalRest, reps: $totalReps, isEditing: $isEditing)
                             .scrollDisabled(true)
                     } else {
-                        PhoneTimerSettingsAccessibleView(stretch: $stretch, rest: $rest, reps: $reps, isEditing: $isEditing)
+                        PhoneTimerSettingsAccessibleView(stretch: $totalStretch, rest: $totalRest, reps: $totalReps, isEditing: $isEditing)
                             .scrollDisabled(false)
                     }
                 }
                             
                 VStack(spacing: 25) {
                     HStack {
-                        Toggle("Use playlist", isOn: $playlistToggle)
+                        Toggle("Use playlist", isOn: $isPlaylistActive)
                             .accessibilityHint("Turn playlist on or off")
                     }
                     HStack {
-                        Toggle("Haptic feedback", isOn: $hapticToggle)
+                        Toggle("Haptic feedback", isOn: $haptics)
                             .accessibilityHint("Turn haptic feedback on or off")
                     }
                     HStack {
-                        Toggle("Audio cues", isOn: $audioToggle)
+                        Toggle("Audio cues", isOn: $audio)
                             .accessibilityHint("Turn audio cues on or off")
                     }
                     HStack {
@@ -142,14 +134,7 @@ struct SettingsView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button {
-                        totalStretch = stretch
-                        totalRest = rest
-                        totalReps = reps
                         SoundManager.instance.volume = promptVolume
-                        audio = audioToggle
-                        haptics = hapticToggle
-                        isPlaylistActive = playlistToggle
-                        promptVolume = volumeValue
                         timer.settings.didChange = true
                         dismiss()
                     } label: {
@@ -169,7 +154,7 @@ struct SettingsView: View {
 		.fullScreenCover(isPresented: $showAddExerciseView,
 						 onDismiss: {
 			if !playlist.isEmpty {
-				playlistToggle = true
+				isPlaylistActive = true
 			}
 		},
 						 content: {
@@ -180,21 +165,14 @@ struct SettingsView: View {
 		})
         
         .onAppear {
-            stretch = totalStretch
-            rest = totalRest
-            reps = totalReps
-            playlistToggle = isPlaylistActive
-            hapticToggle = haptics
-            audioToggle = audio
-            volumeValue = promptVolume
             timer.reset()
         }
         
-        .onChange(of: playlistToggle, initial: false) {
-			if playlistToggle && playlist.isEmpty {
+        .onChange(of: isPlaylistActive, initial: false) {
+			if isPlaylistActive && playlist.isEmpty {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
 					isShowingEmptyPlaylistAlert = true
-                    playlistToggle = false
+                    isPlaylistActive = false
 				}
             }
         }

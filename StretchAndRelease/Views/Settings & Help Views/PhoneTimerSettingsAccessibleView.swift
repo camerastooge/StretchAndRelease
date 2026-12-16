@@ -100,6 +100,7 @@ struct PhoneTimerSettingsAccessibleView: View {
             }
             .padding(.horizontal)
         }
+        .padding(.vertical)
     }
 }
 
